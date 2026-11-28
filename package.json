@@ -4,5 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "bun test/simulate.ts && bun test/wiring.ts && bun test/effort-policy.ts && bun test/session-flame.ts && bun test/progress.ts && perl test/subagent-scheduler.t"
+  },
+  "dependencies": {
+    "crossroads": "github:alchimestre/crossroads#8d3b9e5d65d96bb1a2f5b00bd8f870e897f06779"
   }
 }

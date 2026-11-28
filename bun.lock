@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "harness-toolbox",
+      "dependencies": {
+        "crossroads": "github:alchimestre/crossroads#8d3b9e5d65d96bb1a2f5b00bd8f870e897f06779",
+      },
+    },
+  },
+  "packages": {
+    "crossroads": ["crossroads@github:alchimestre/crossroads#8d3b9e5", {}, "alchimestre-crossroads-8d3b9e5", "sha512-dNcFZuDqournHV3fIMJ/XeOju4CHgbhrs0d2RVvWa9+QPxWKwY2RVhL+aavQNOl+dZZneSC+/LDaGDbkhAXeoQ=="],
+  }
+}
