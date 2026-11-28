@@ -7,8 +7,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync } fro
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
-import type { DecisionBackend, Question } from "../src/crossroads/backend.ts";
-import { decidedLabel, effectiveConfidence, isFallback, jevBackend } from "../src/crossroads/backend.ts";
+import type { DecisionBackend, Question } from "crossroads/backend";
+import { decidedLabel, effectiveConfidence, isFallback, jevBackend } from "crossroads/backend";
 
 const AGENT = "git-chores";
 const JEV_TIMEOUT_MS = 2_000;

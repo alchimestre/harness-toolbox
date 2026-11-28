@@ -12,7 +12,7 @@ import subagentScheduler from "../extensions/subagent-scheduler.ts";
 import gitChoresFastPath from "../extensions/git-chores-fast-path.ts";
 import reviewerDiffGuard from "../extensions/reviewer-diff-guard.ts";
 import progress from "../extensions/progress.ts";
-import type { DecisionBackend } from "../src/crossroads/backend.ts";
+import type { DecisionBackend } from "crossroads/backend";
 
 type Handler = (event: unknown, ctx: unknown) => unknown;
 
