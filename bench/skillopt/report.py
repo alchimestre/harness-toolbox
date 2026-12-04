@@ -11,6 +11,13 @@ RUNS = Path(__file__).resolve().parent / "runs"
 OUT = RUNS / "report" / "index.html"
 AXIS_PP = 50
 REFRESH_S = 20
+RUN_GLOB = "**/history.json"
+TITLE = "jev-effort-gate × SkillOpt"
+UNIT = "right effort picks"
+BEST_LABEL = "Current best questions"
+FOOTER = ("<p>Each run trains the three Jev questions on a different train/selection/test split of the same bench/small "
+          "cases. Selection is the split SkillOpt gates on; test is never seen during training.</p>"
+          "<p>Splits hold four cases each, so one case moves a score by 25 pp.</p>")
 SEED_SKILL = Path(__file__).resolve().parent / "seed.md"
 CURRENT_ROUND = "Current round"
 ROUND_REWARD = {
@@ -68,7 +75,7 @@ footer { margin-top:22px; max-width:85ch; } footer p + p { margin-top:8px; }
 
 
 def main():
-    paths = sorted(path.parent for path in RUNS.glob("**/history.json"))
+    paths = sorted(path.parent for path in RUNS.glob(RUN_GLOB))
     runs = [load_run(path) for path in paths]
     live = any(not run["done"] for run in runs)
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -118,14 +125,13 @@ def page(runs, live):
     badge = f"{finished}/{len(runs)} runs finished · refreshes every {REFRESH_S}s" if live else f"{finished} runs finished"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{refresh}
-<title>jev-effort-gate × SkillOpt</title><style>{CSS}</style></head>
+<title>{TITLE}</title><style>{CSS}</style></head>
 <body><main>
-<header class="hero"><div class="eyebrow">Training log · updated {stamp}</div><h1>jev-effort-gate <span>×</span> SkillOpt</h1>
+<header class="hero"><div class="eyebrow">Training log · updated {stamp}</div><h1>{TITLE.replace(" × ", " <span>×</span> ")}</h1>
 <p class="deck">{html.escape(deck([run for run in runs if run["round"] == CURRENT_ROUND]))}</p><span class="badge">{badge}</span></header>
-<div class="legend"><span><b>Seed → Skill</b> · right effort picks / cases</span><span><b>pp</b> · percentage-point change</span></div>
+<div class="legend"><span><b>Seed → Skill</b> · {UNIT} / cases</span><span><b>pp</b> · percentage-point change</span></div>
 {rounds(runs)}
-<footer><p>Each run trains the three Jev questions on a different train/selection/test split of the same bench/small cases. Selection is the split SkillOpt gates on; test is never seen during training.</p>
-<p>Splits hold four cases each, so one case moves a score by 25 pp.</p></footer>
+<footer>{FOOTER}</footer>
 </main></body></html>
 """
 
@@ -167,7 +173,7 @@ def run_panel(number, run):
 <p>{len(run['history'])} steps · seed selection score {fmt(seed_hard)}</p></header>
 <div class="axis" aria-hidden="true"><span>−{AXIS_PP} pp</span><span>0</span><span>+{AXIS_PP} pp</span></div>
 <ol>{"".join(rows)}</ol>
-<details><summary>Current best questions</summary><pre>{skill}</pre></details>
+<details><summary>{BEST_LABEL}</summary><pre>{skill}</pre></details>
 </section>
 """
 

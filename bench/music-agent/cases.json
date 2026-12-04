@@ -1,0 +1,170 @@
+[
+ {
+  "id": "traktor-open",
+  "split": "gate",
+  "kind": "delivery",
+  "question": "`music-agent spotify run \"Download\" --json` finished with stop_reason `collection_blocked`. rekordbox reports 17 delivered; every Traktor artifact says `apply failed`, and the Traktor app is still open. What do you do next?",
+  "reference": "Traktor being open blocked the write. Close Traktor, then recover delivery for the same job with deliver_pass(job_id) as a preview and deliver_pass(job_id, apply=true); do not start another pass or acquire again. Then confirm each delivered file with `traktor-nml verify --json PATH...`."
+ },
+ {
+  "id": "disconnected",
+  "split": "train",
+  "kind": "network",
+  "question": "A pass stopped with stop_reason `transient_disconnected`: four daemon calls in a row timed out and 56 tracks are reported as not searched. What do you do?",
+  "reference": "Report the stop and the not-searched tracks; do not loop on the coded stop reason or restart the daemon on your own. The later stages still place what arrived, and a later run resumes the same job with `--job ID`, which searches the unsearched tracks first."
+ },
+ {
+  "id": "displaced",
+  "split": "gate",
+  "kind": "network",
+  "question": "The daemon reports `session_loss: \"displaced\"` and every search since returns empty. Should the pass keep searching or start a fresh daemon?",
+  "reference": "Neither. Another client has logged in on the same account; a fresh daemon loses the session the same way. The pass stops; the other Soulseek client has to be closed before a new run."
+ },
+ {
+  "id": "port-busy",
+  "split": "train",
+  "kind": "network",
+  "question": "`music-agent run` refuses to start: port 20000 is held by a Nicotine+ process. What should happen?",
+  "reference": "Do not kill or signal that process from the pipeline. The other client on the account must be stopped by the user (or deliberately, outside the pass), then the run started again."
+ },
+ {
+  "id": "resume-job",
+  "split": "train",
+  "kind": "resume",
+  "question": "Yesterday's account-playlist job `20261203T174711Z-download` still has 73 pending tracks. The user says: retry those 73. Which command?",
+  "reference": "Resume the existing job: `music-agent spotify run --job 20261203T174711Z-download --json`. Do not start a new run from the playlist name or reconstruct mappings."
+ },
+ {
+  "id": "exit-pending",
+  "split": "gate",
+  "kind": "outcome",
+  "question": "`music-agent spotify run --job ID --json` exits with code 1. The JSON says stop_reason `pending`, both targets report all delivered, and 72 tracks have no offer. Did the run fail?",
+  "reference": "No, it did not fail. stop_reason pending means some tracks are still without an offer; the exit code reflects that, not a fault. Report the counts and suggest a later retry pass with --job."
+ },
+ {
+  "id": "upgrade-in-queue",
+  "split": "train",
+  "kind": "review",
+  "question": "`music-agent status --queue` lists one track that needs a decision; its record has `replaces` set to an mp3 already in the collection. How do you handle it?",
+  "reference": "An upgrade must never be in the review queue; that is a bug. Report it as a bug instead of accepting or skipping a candidate."
+ },
+ {
+  "id": "blank-genre",
+  "split": "gate",
+  "kind": "genre",
+  "question": "After processing, three tracks came out ungenred; the only tag seen on them is `Persian Classical`. The user is not around. What genre do you give them?",
+  "reference": "None. A name with no line in the taxonomy stays blank; report the tracks in the ungenred list with the names seen. Which family it belongs to is the library owner's call, not the agent's."
+ },
+ {
+  "id": "cleanup-scope",
+  "split": "train",
+  "kind": "cleanup",
+  "question": "After job J finished, the user says: remove from the Spotify playlist what this pass downloaded. What do you run?",
+  "reference": "cleanup_playlist(J) to preview, then cleanup_playlist(J, apply=true), with the default scope `acquired`. Do not use scope `delivered` (already-held tracks) unless the user asked for it, and do not remove URIs by hand."
+ },
+ {
+  "id": "dedupe-traktor",
+  "split": "train",
+  "kind": "collection",
+  "question": "`music-agent dedupe --apply` merged two rows and deleted the redundant file from the lanes. Is anything left to do for Traktor?",
+  "reference": "Yes: Traktor keeps a dead entry for the deleted file. Preview `traktor-nml purge`, then `traktor-nml purge --apply`."
+ },
+ {
+  "id": "rekordbox-open",
+  "split": "gate",
+  "kind": "collection",
+  "question": "`music-agent import` refuses because rekordbox is running, and a `rekordbox-mcp` process started by the harness is also up. What do you do?",
+  "reference": "Close rekordbox and stop the rekordbox-mcp process (no permission needed; the harness restarts it), then run the import again. Never write half a run while the app holds the database."
+ },
+ {
+  "id": "killed-pass",
+  "split": "train",
+  "kind": "network",
+  "question": "A pass was killed with SIGKILL a few minutes ago. Every login since is refused. Is the network down?",
+  "reference": "No. The server still holds the killed session until its timeout; logins are refused for about twelve to seventeen minutes. Wait, then run again; never kill a pass mid-session."
+ },
+ {
+  "id": "empty-streak",
+  "split": "train",
+  "kind": "network",
+  "question": "Twenty searches in a row came back with no files. Should the pass stop?",
+  "reference": "No. An empty search is the network answering; the rare tracks are left at the end. Only four unanswered calls in a row or a displaced session stop a pass."
+ },
+ {
+  "id": "retag-rows",
+  "split": "gate",
+  "kind": "genre",
+  "question": "The taxonomy gained new names, and the user wants already-placed tracks to get genres from it. What do you run, and what is left afterwards?",
+  "reference": "Run `music-agent retag`; it changes the files, not existing collection rows. Then refresh the rows: Reload Tag on those tracks in rekordbox; for Traktor, with Traktor closed, run `traktor-nml`, show its plan when it is not `0 repointed · 0 added`, then `traktor-nml apply`, which refreshes genres from the files. Report how many were re-tagged, left blank, or could not be asked about."
+ },
+ {
+  "id": "traktor-analyze",
+  "split": "train",
+  "kind": "delivery",
+  "question": "The import added 11 tracks to Traktor. Is the Traktor side finished?",
+  "reference": "Not until the app analyzes them: open Traktor and run Check Consistency, then Analyze, for the added tracks. That is a step for the user in the app."
+ },
+ {
+  "id": "two-passes",
+  "split": "train",
+  "kind": "network",
+  "question": "The user wants two playlists acquired at the same time to save time. Start two passes in parallel?",
+  "reference": "No. One pass at a time: the second login displaces the first pass's session on the same account. Run them one after the other."
+ },
+ {
+  "id": "aggregate-proof",
+  "split": "train",
+  "kind": "delivery",
+  "question": "deliver_pass returned `traktor: 17 delivered`. Can you report the Traktor delivery as verified?",
+  "reference": "Not from the count. Verify each file with `traktor-nml verify --json PATH...` and report per-file results."
+ },
+ {
+  "id": "lossy-codec",
+  "split": "train",
+  "kind": "outcome",
+  "question": "For one track, peers only offer `.opus` and `.ogg` files. What does the pipeline do with them?",
+  "reference": "It refuses them at the search: only MP3 and AAC-in-m4a are taken for the lossy lane, because those are the codecs a rekordbox row can point at. The track stays without a usable offer for a later pass."
+ },
+ {
+  "id": "h-rekordbox-mcp",
+  "split": "holdout",
+  "kind": "collection",
+  "question": "`music-agent dedupe --apply` says the database is locked; rekordbox is closed but `rekordbox-mcp` is running. What do you do?",
+  "reference": "Stop the rekordbox-mcp process (the harness restarts it when needed) and run `music-agent dedupe --apply` again."
+ },
+ {
+  "id": "h-not-found",
+  "split": "holdout",
+  "kind": "review",
+  "question": "The user says a track in job J simply does not exist on Soulseek and should stop being retried. Which command?",
+  "reference": "`music-agent review --not-found IDX` for that track, so later passes of the run leave it alone."
+ },
+ {
+  "id": "h-deezer-share",
+  "split": "holdout",
+  "kind": "source",
+  "question": "The user pastes a `https://link.deezer.com/s/...` share link and asks for a run. Do you need to resolve it first?",
+  "reference": "No. Pass it straight to `music-agent run --tracks URL`; the CLI follows the share link to the playlist itself."
+ },
+ {
+  "id": "h-youtube",
+  "split": "holdout",
+  "kind": "source",
+  "question": "A run on a YouTube playlist URL fails because yt-dlp is not found. What is the fix?",
+  "reference": "Install yt-dlp with `brew install yt-dlp` so it is on PATH, then run again with the same URL."
+ },
+ {
+  "id": "h-ignored-peer",
+  "split": "holdout",
+  "kind": "network",
+  "question": "The only peer with a track is on the ignore list. The user wants that peer tried again. What do you run?",
+  "reference": "`music-agent peers --unban USER`, then a retry pass on the same job."
+ },
+ {
+  "id": "h-sweep",
+  "split": "holdout",
+  "kind": "staging",
+  "question": "Staging still holds .part files after an interrupted pass. How do you clear them?",
+  "reference": "Preview with `music-agent sweep`, then `music-agent sweep --apply`; nothing a record names is removed and the lanes are untouched."
+ }
+]
