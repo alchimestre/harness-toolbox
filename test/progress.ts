@@ -1,6 +1,6 @@
 // Checks the todo bar, bucketing, and widget line built by src/progress-core.ts. Run: bun test/progress.ts
 
-import { BUCKET_MS, WINDOW_BUCKETS, buckets, newTrack, record, renderLine, todoCounts } from "../src/progress-core.ts";
+import { BUCKET_MS, WINDOW_BUCKETS, buckets, newTrack, record, renderChipRow, renderLine, todoCounts } from "../src/progress-core.ts";
 
 function check(condition: unknown, label: string): void {
 	if (!condition) throw new Error(`FAIL ${label}`);
@@ -33,4 +33,14 @@ track.endedAtMs = nowMs;
 const line = renderLine(track, nowMs);
 check(line.includes("██████░░░░░░ 3/6"), "bar fills half for 3 of 6");
 check(line.includes("30/s"), "token rate comes from the last full bucket");
-check(line.endsWith(" done"), "ended agent is marked done");
+check(line.endsWith(" done\x1b[0m"), "ended agent is marked done");
+check(line.startsWith("\x1b[33mexplore"), "30 tokens/s colours the whole line yellow");
+check(renderLine(newTrack("idle", nowMs), nowMs).startsWith("\x1b[2midle"), "no tokens dims the whole line");
+
+const chipTracks = ["a", "b", "c", "d", "e"].map((label) => newTrack(label, nowMs));
+chipTracks[0].tokens = samples;
+chipTracks[1].endedAtMs = nowMs;
+const chipRow = renderChipRow(chipTracks, nowMs, 4);
+check(chipRow.startsWith("\x1b[33ma 30/s\x1b[0m"), "a chip shows its rate in its token colour");
+check(chipRow.includes("b ✓"), "a finished subagent's chip shows a check");
+check(chipRow.endsWith("  +1") && !chipRow.includes("e 0/s"), "chips past the cap collapse into +N");

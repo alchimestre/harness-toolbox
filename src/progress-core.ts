@@ -5,6 +5,7 @@ export const WINDOW_BUCKETS = 12;
 const BAR_WIDTH = 12;
 const TODO_COLUMN_WIDTH = BAR_WIDTH + " 9/9".length;
 const LABEL_WIDTH = 16;
+const CHIP_LABEL_WIDTH = 12;
 const SPARKS = "▁▂▃▄▅▆▇█";
 const MS_PER_SECOND = 1000;
 
@@ -62,13 +63,46 @@ export function todoCounts(details: TodoDetails | undefined): { done: number; to
 
 export function renderLine(track: Track, nowMs: number): string {
   const tokenBuckets = buckets(track.tokens, nowMs);
-  const lastFullBucket = tokenBuckets[WINDOW_BUCKETS - 2];
-  const tokensPerSecond = Math.round(lastFullBucket / (BUCKET_MS / MS_PER_SECOND));
-  // Subagents have no todo tool by default, so their bar shows elapsed time instead.
+  const tokensPerSecond = rateOf(tokenBuckets);
+  // Without todos the bar shows elapsed time instead.
   const elapsedSeconds = Math.round(((track.endedAtMs ?? nowMs) - track.startedAtMs) / MS_PER_SECOND);
   const todo = track.todoTotal ? bar(track.todoDone, track.todoTotal) : `${elapsedSeconds}s elapsed`.padEnd(TODO_COLUMN_WIDTH);
   const state = track.endedAtMs === undefined ? "" : " done";
   const label = track.label.slice(0, LABEL_WIDTH).padEnd(LABEL_WIDTH);
   const tools = sparkline(buckets(track.toolCalls, nowMs));
-  return `${label} ${todo}  tok ${sparkline(tokenBuckets)} ${tokensPerSecond}/s  tools ${tools}${state}`;
+  return byTokenRate(`${label} ${todo}  tok ${sparkline(tokenBuckets)} ${tokensPerSecond}/s  tools ${tools}${state}`, tokensPerSecond);
+}
+
+// Subagents share one row of short chips so a fan-out costs one line, not one per agent.
+export function renderChipRow(tracks: Track[], nowMs: number, maxChips: number): string {
+  const chips = tracks.slice(0, maxChips).map((track) => renderChip(track, nowMs));
+  const hidden = tracks.length - chips.length;
+  return hidden > 0 ? `${chips.join("  ")}  +${hidden}` : chips.join("  ");
+}
+
+function renderChip(track: Track, nowMs: number): string {
+  const tokensPerSecond = rateOf(buckets(track.tokens, nowMs));
+  const state = track.endedAtMs === undefined ? `${tokensPerSecond}/s` : "✓";
+  return byTokenRate(`${track.label.slice(0, CHIP_LABEL_WIDTH)} ${state}`, tokensPerSecond);
+}
+
+function rateOf(tokenBuckets: number[]): number {
+  const lastFullBucket = tokenBuckets[WINDOW_BUCKETS - 2];
+  return Math.round(lastFullBucket / (BUCKET_MS / MS_PER_SECOND));
+}
+
+// Output tokens/s at which the line turns from green to yellow, and from yellow to red.
+const WARM_TOKENS_PER_SECOND = 25;
+const HOT_TOKENS_PER_SECOND = 75;
+const ANSI_DIM = 2;
+const ANSI_GREEN = 32;
+const ANSI_YELLOW = 33;
+const ANSI_RED = 31;
+
+function byTokenRate(text: string, tokensPerSecond: number): string {
+  const sgr = tokensPerSecond === 0 ? ANSI_DIM
+    : tokensPerSecond < WARM_TOKENS_PER_SECOND ? ANSI_GREEN
+    : tokensPerSecond < HOT_TOKENS_PER_SECOND ? ANSI_YELLOW
+    : ANSI_RED;
+  return `\x1b[${sgr}m${text}\x1b[0m`;
 }

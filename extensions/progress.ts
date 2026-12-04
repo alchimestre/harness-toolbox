@@ -1,18 +1,18 @@
 /**
- * Draws a widget above the editor while agents work: one line per agent (main and subagents) with
- * a todo progress bar and sparklines of output tokens and tool calls over the last two minutes.
+ * Draws a widget above the editor while agents work: the main agent gets a todo progress bar and
+ * sparklines of output tokens and tool calls over the last two minutes; subagents share one row of chips.
  * Each subagent session has its own event bus, so subagents are tracked from the
  * `task:subagent:event` frames omp forwards to the main session, worker-thread subagents included.
  */
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
-import { newTrack, record, renderLine, todoCounts, type TodoDetails, type Track } from "../src/progress-core.ts";
+import { newTrack, record, renderChipRow, renderLine, todoCounts, type TodoDetails, type Track } from "../src/progress-core.ts";
 
 const WIDGET_KEY = "harness-toolbox.progress";
 const SUBAGENT_EVENT = "task:subagent:event";
 const REDRAW_MS = 1000;
 const ENDED_SUBAGENT_KEEP_MS = 30_000;
 const IDLE_HIDE_MS = 60_000;
-const MAX_WIDGET_LINES = 10;
+const MAX_SUBAGENT_CHIPS = 4;
 const MAIN_ID = "main";
 
 type WidgetUI = { setWidget(key: string, lines: string[] | undefined, options?: { placement: "aboveEditor" }): void };
@@ -53,6 +53,7 @@ export default function progress(pi: ExtensionAPI): void {
 		onMain(ctx, { ...event, type: "tool_execution_end", result: { details: event.details } }),
 	);
 	pi.on("message_end", (event: SessionEvent, ctx: AgentContext) => onMain(ctx, { ...event, type: "message_end" }));
+	pi.on("agent_end", (_event: unknown, ctx: AgentContext) => onMain(ctx, { type: "agent_end" }));
 	pi.on("session_shutdown", () => {
 		stopDrawing?.();
 		stopDrawing = undefined;
@@ -82,7 +83,11 @@ function widgetLines(tracks: Map<string, Track>, nowMs: number): string[] | unde
 	for (const [id, track] of tracks) {
 		if (track.endedAtMs !== undefined && nowMs - track.endedAtMs > ENDED_SUBAGENT_KEEP_MS) tracks.delete(id);
 	}
-	const active = [...tracks.values()].filter((track) => nowMs - track.lastActivityMs < IDLE_HIDE_MS);
-	if (active.length === 0) return undefined;
-	return active.slice(0, MAX_WIDGET_LINES).map((track) => renderLine(track, nowMs));
+	const active = [...tracks].filter(([, track]) => nowMs - track.lastActivityMs < IDLE_HIDE_MS);
+	if (active.every(([, track]) => track.endedAtMs !== undefined)) return undefined;
+	const main = active.find(([id]) => id === MAIN_ID)?.[1];
+	const subagents = active.filter(([id]) => id !== MAIN_ID).map(([, track]) => track);
+	const lines = main ? [renderLine(main, nowMs)] : [];
+	if (subagents.length) lines.push(renderChipRow(subagents, nowMs, MAX_SUBAGENT_CHIPS));
+	return lines.length ? lines : undefined;
 }
