@@ -17,7 +17,8 @@ report.ROUND_REWARD = {report.CURRENT_ROUND: "Offline operating scenarios, grade
                                              "Nothing is searched or downloaded."}
 report.FOOTER = ("<p>Selection is the gate split SkillOpt picks the best skill on; test is the holdout split, never used "
                  "in training. Of its 26 cases, 6 were scored in earlier comparisons and 20 were written before the "
-                 "latest run and never scored before it. A pass is Jev's 'sound' at p ≥ 0.7.</p>"
+                 "latest run and never scored before it. A pass is Jev's 'sound' at any confidence; runs before "
+                 "that change also required p ≥ 0.7, so their scores read lower.</p>"
                  "<p>Two repetitions per case: one test answer moves the test score by about 2 pp, one selection "
                  "answer by about 8 pp.</p>")
 

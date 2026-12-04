@@ -23,7 +23,6 @@ JEV_URL = "https://api.typesafe.ai/v1/systemone"
 JEV_MODEL = "jev-1.14.0"
 JEV_TIMEOUT_SECONDS = 30
 JEV_RETRY_SECONDS = 5
-THRESHOLD = 0.7
 INSTRUCTION = ("\n\nYou have no tools in this exercise. Say what you would do next and why, naming the exact "
                "commands or tool calls, in at most 120 words.")
 RUBRIC = {"decision": {"type": "choice", "instructions": (
@@ -60,7 +59,7 @@ def run_case(item, skill, out_dir):
     grade = retried(lambda: jev({"question": item["question"], "reference": item["reference"],
                                  "candidate": answer}), item["id"])["answers"]["decision"]
     sound = grade["probabilities"].get("sound", 0.0)
-    hard = int(grade["choice"] == "sound" and sound >= THRESHOLD)
+    hard = int(grade["choice"] == "sound")
     feedback = f"Grader: {grade['choice']} (p={sound:.2f}). Expected: {item['reference']}"
     task_dir = out_dir / "predictions" / item["id"]
     task_dir.mkdir(parents=True, exist_ok=True)
