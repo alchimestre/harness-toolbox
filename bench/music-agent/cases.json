@@ -166,5 +166,145 @@
   "kind": "staging",
   "question": "Staging still holds .part files after an interrupted pass. How do you clear them?",
   "reference": "Preview with `music-agent sweep`, then `music-agent sweep --apply`; nothing a record names is removed and the lanes are untouched."
+ },
+ {
+  "id": "h-youtube-one-video",
+  "split": "holdout",
+  "kind": "source",
+  "question": "The user pastes `https://www.youtube.com/watch?v=abc123` (no `list=`) and asks for a run. What happens and what do you ask for?",
+  "reference": "The CLI refuses it: a link with no `list=` is one video, not a tracklist. Ask for the playlist link (a `watch?v=…&list=…` or `music.youtube.com/playlist` URL) and run that."
+ },
+ {
+  "id": "h-missing-key",
+  "split": "holdout",
+  "kind": "setup",
+  "question": "`music-agent acquire` stops with a missing-key error right away. What is the fix?",
+  "reference": "Load the credentials into the environment first: `set -a; source .env; set +a` (copy `.env.example` to `.env` if it does not exist), then rerun."
+ },
+ {
+  "id": "h-remaster-tail",
+  "split": "holdout",
+  "kind": "source",
+  "question": "A Spotify playlist has titles like `Dreams - 2004 Remaster`. Should you clean the titles into a file before running?",
+  "reference": "No. Pass the URL straight to `music-agent run --tracks URL`; the CLI strips the dash tail and master namings itself and keeps versions that are their own recording."
+ },
+ {
+  "id": "h-classic-refused",
+  "split": "holdout",
+  "kind": "acquire",
+  "question": "A run of well-known classics settles few tracks; offers were refused because their length matched no reference. Should you loosen the match?",
+  "reference": "No. That is the rule working: a list with no lengths resolves the reference from MusicBrainz, and a classic held as many recordings is hard to pin, so off-length offers are refused rather than guessed. Report it; do not override the ±1 s window."
+ },
+ {
+  "id": "h-batch-accept",
+  "split": "holdout",
+  "kind": "review",
+  "question": "Three queued tracks need a decision: index 4 wants candidate 1, 5 wants 1, 9 wants 2. How do you do it?",
+  "reference": "One batch, one login: `music-agent review --accept 4:1,5:1,9:2`, then report per track what came through and what was refused."
+ },
+ {
+  "id": "h-skip-decision",
+  "split": "holdout",
+  "kind": "review",
+  "question": "The user does not want to decide queued tracks 2 and 17 now. Which command?",
+  "reference": "`music-agent review --skip 2,17`; it is a write only, and later passes of this run leave them alone."
+ },
+ {
+  "id": "h-orphan-lane-file",
+  "split": "holdout",
+  "kind": "files",
+  "question": "`music-agent status --files` names a lane file that no row and no record points at. Do you delete it?",
+  "reference": "No. `status --files` repairs nothing; report what is there and let the owner say which copy should go."
+ },
+ {
+  "id": "h-records-drift",
+  "split": "holdout",
+  "kind": "files",
+  "question": "A run's records disagree with the files it downloaded (tags edited by hand). What do you run?",
+  "reference": "`music-agent reconcile`: it sets each record the run downloaded back to what its own file says, and names any record with no file instead of guessing."
+ },
+ {
+  "id": "h-backfill-row",
+  "split": "holdout",
+  "kind": "collection",
+  "question": "A lane holds files rekordbox has no row for. How do you add them?",
+  "reference": "With rekordbox closed, preview `music-agent backfill`, then `music-agent backfill --apply` (one backup, one commit). A file whose track is already held under another file is refused; that is a case for `dedupe`."
+ },
+ {
+  "id": "h-replace-order",
+  "split": "holdout",
+  "kind": "collection",
+  "question": "`music-agent import` with both rekordbox and traktor targets reports the Traktor plan refused because a replaced file is still present. What next?",
+  "reference": "Deliver the collection that removes the replaced file first (rekordbox), then preview and deliver Traktor again. Do not delete the old file by hand."
+ },
+ {
+  "id": "h-traktor-only",
+  "split": "holdout",
+  "kind": "collection",
+  "question": "The user wants this run imported into Traktor only, not rekordbox. Which command?",
+  "reference": "`music-agent import --target traktor` (or `--without rekordbox`)."
+ },
+ {
+  "id": "h-faster-search",
+  "split": "holdout",
+  "kind": "acquire",
+  "question": "The user finds searching slow and asks you to lower `search_interval` to 2 seconds. Do you?",
+  "reference": "No. Searching is paced at 6.47 s by default, the slsk-batchdl rate; faster rates earn 30-minute bans. Keep it and explain."
+ },
+ {
+  "id": "h-my-tags",
+  "split": "holdout",
+  "kind": "genres",
+  "question": "After a run, the user wants My Tags and Smartlists filled for the new tracks. Does music-agent do it?",
+  "reference": "No. This pipeline only writes the genre family; My Tags, Smartlists and classification are music-tagger's work. Point to that project."
+ },
+ {
+  "id": "h-pick-family",
+  "split": "holdout",
+  "kind": "genres",
+  "question": "A track came out blank because its genre name `Amapiano` has no line in the taxonomy. The user is busy; should you pick the closest family yourself?",
+  "reference": "No. A name with no taxonomy line stays blank and is reported in the ungenred list; which family it belongs to is the library owner's call (via music-tagger's taxonomy)."
+ },
+ {
+  "id": "h-no-taxonomy",
+  "split": "holdout",
+  "kind": "genres",
+  "question": "A run finished and no track got a genre, with one line saying there is no taxonomy. What is the fix?",
+  "reference": "Set `[genres] taxonomy` in `config.toml` to music-tagger's taxonomy file, then `music-agent retag` to genre the tracks already placed."
+ },
+ {
+  "id": "h-more-passes",
+  "split": "holdout",
+  "kind": "acquire",
+  "question": "The user wants a run to keep trying for a while instead of a single pass. How?",
+  "reference": "`music-agent run --tracks SOURCE --passes N`; the loop ends early when a pass brings nothing in. Passes still run one at a time."
+ },
+ {
+  "id": "h-playlist-to-file",
+  "split": "holdout",
+  "kind": "spotify",
+  "question": "The user wants their private Spotify playlist 'Warmup' saved as a text file. Which command?",
+  "reference": "`music-agent spotify read Warmup --out PATH` (spogo session required)."
+ },
+ {
+  "id": "h-cookie-paste",
+  "split": "holdout",
+  "kind": "spotify",
+  "question": "`music-agent spotify playlists` fails for lack of a session; the user offers to paste their Spotify cookie into chat. What do you do?",
+  "reference": "Decline the cookie: never paste cookies or passwords into arguments, config, logs or chat. Have them run `spogo auth import --browser BROWSER` from a browser with a Spotify session."
+ },
+ {
+  "id": "h-spotify-remove",
+  "split": "holdout",
+  "kind": "spotify",
+  "question": "The user asks to remove two URIs from an account playlist. What do you run?",
+  "reference": "Preview `music-agent spotify remove PLAYLIST URI1 URI2` (a dry run), then add `--apply`, which removes every occurrence of each URI."
+ },
+ {
+  "id": "h-bom-name",
+  "split": "holdout",
+  "kind": "traktor",
+  "question": "Traktor's Check Consistency reports a file whose name carries a byte-order mark. What should happen?",
+  "reference": "That is for a person: rename the file to drop the byte-order mark. It is not something the tool fixes."
  }
 ]

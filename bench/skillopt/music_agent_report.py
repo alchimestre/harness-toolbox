@@ -16,8 +16,10 @@ report.BEST_LABEL = "Current best skill"
 report.ROUND_REWARD = {report.CURRENT_ROUND: "Offline operating scenarios, graded by Jev against a reference decision. "
                                              "Nothing is searched or downloaded."}
 report.FOOTER = ("<p>Selection is the gate split SkillOpt picks the best skill on; test is the holdout split, never used "
-                 "in training but already scored in earlier seed-vs-candidate comparisons. A pass is Jev's 'sound' at p ≥ 0.7.</p>"
-                 "<p>Six cases, two repetitions each: one answer moves a score by about 8 pp.</p>")
+                 "in training. Of its 26 cases, 6 were scored in earlier comparisons and 20 were written before the "
+                 "latest run and never scored before it. A pass is Jev's 'sound' at p ≥ 0.7.</p>"
+                 "<p>Two repetitions per case: one test answer moves the test score by about 2 pp, one selection "
+                 "answer by about 8 pp.</p>")
 
 while True:
     report.main()
