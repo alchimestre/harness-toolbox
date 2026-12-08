@@ -127,6 +127,12 @@ const ctx = { cwd: "/tmp/scope", agent: { kind: "main" }, hasUI: false };
 	handlers["session_start"]({}, harness("anthropic/claude-opus-5-5"));
 	check(overrides.length === 0, "cross-family advisor left alone");
 
+	configured = { advisor: "deepseek/deepseek-v4-flash:high" };
+	handlers["session_start"]({}, harness("anthropic/claude-opus-5-5"));
+	check(overrides.length === 0, "cross-family deepseek advisor not swapped for luna");
+	handlers["session_start"]({}, harness("openai-codex/gpt-6.2-sol"));
+	check(overrides.length === 0, "deepseek advisor kept under an openai primary");
+
 	configured = { advisor: "anthropic/claude-opus-5-5:high" };
 	handlers["session_start"]({}, harness("anthropic/claude-opus-5-5"));
 	check(overrides.at(-1)?.advisor === "openai-codex/gpt-6-luna:high", "same-family advisor moved to luna");

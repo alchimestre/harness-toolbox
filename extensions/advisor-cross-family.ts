@@ -21,27 +21,25 @@ export default function advisorCrossFamily(pi: ExtensionAPI): void {
 	const roles = lookup("modelRoles");
 	if (!roles) return;
 
-	const pickContrast = (ctx: SessionContext) => {
-		const primary = ctx.models.current();
-		if (!primary) return undefined;
-		const primaryFamily = ctx.models.family(primary);
+	const pickContrast = (ctx: SessionContext, primaryFamily: string) => {
 		for (const spec of PREFERENCE) {
 			const candidate = ctx.models.resolve(spec.replace(/:\w+$/, ""));
-			if (!candidate) continue;
-			const family = ctx.models.family(candidate);
-			if (family !== primaryFamily) return { spec, family };
+			if (candidate && ctx.models.family(candidate) !== primaryFamily) return spec;
 		}
 		return undefined;
 	};
 
 	const align = (ctx: SessionContext) => {
-		const target = pickContrast(ctx);
-		if (!target) return;
+		const primary = ctx.models.current();
+		if (!primary) return;
+		const primaryFamily = ctx.models.family(primary);
 		const configured = roles.get(pi.pi.settings) ?? {};
 		const current = ctx.models.resolve(String(configured.advisor ?? "").replace(/:\w+$/, ""));
 		// Compare resolved families, not selectors: the same family under two ids is still a collision.
-		if (current && ctx.models.family(current) === target.family) return;
-		roles.override(pi.pi.settings, { ...configured, advisor: target.spec });
+		if (current && ctx.models.family(current) !== primaryFamily) return;
+		const target = pickContrast(ctx, primaryFamily);
+		if (!target) return;
+		roles.override(pi.pi.settings, { ...configured, advisor: target });
 	};
 
 	pi.on("session_start", (_event, ctx) => {
