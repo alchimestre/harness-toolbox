@@ -1,5 +1,5 @@
 modelRoles:
-  default: anthropic/claude-opus-5-5:medium
+  default: anthropic/claude-opus-5-5:low
   slow: anthropic/claude-opus-5-5:high
   plan: anthropic/claude-opus-5-5:medium
   task: anthropic/claude-haiku-5-5:high
