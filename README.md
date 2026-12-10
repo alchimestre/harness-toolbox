@@ -70,11 +70,10 @@ flowchart LR
 | Requirement | Needed for |
 |---|---|
 | `omp` harness | Everything in this repo |
-| Bun | `bun run test`, `flame-graph` |
+| Bun | `bun run test` |
 | Perl 5 | `src/subagent-scheduler.pl`, `perl test/subagent-scheduler.t` |
 | macOS | Adaptive scheduler cap: it reads `iostat`, `vm_stat` and `sysctl kern.memorystatus_vm_pressure_level`. Elsewhere set `SUBAGENT_SCHEDULER_SLOTS` to a fixed cap. |
 | Python 3 and `uv` | Bench scorers and the SkillOpt trainers |
-| `flamegraph.pl` | `flame-graph` skill (`brew install flamegraph`) |
 | `TYPESAFE_API_KEY` | Jev signals in `jev-effort-gate` (fails open without it) and `bench/small/replay.py` |
 
 ## Install
@@ -126,15 +125,9 @@ done
 ln -s /path/to/harness-toolbox/commands/eli5.md ~/.omp/agent/commands/eli5.md
 ```
 
-5. For `flame-graph`, install the renderer:
+5. Optional: merge `config/roles.example.yml` into `~/.omp/agent/config.yml` for the model roles, agent overrides, and fallback chains chosen from the bench results.
 
-```sh
-brew install flamegraph
-```
-
-6. Optional: merge `config/roles.example.yml` into `~/.omp/agent/config.yml` for the model roles, agent overrides, and fallback chains chosen from the bench results.
-
-7. Restart the harness.
+6. Restart the harness.
 
 ## Extensions
 
@@ -158,9 +151,9 @@ brew install flamegraph
 | search-hang | `skills/search-hang/SKILL.md` | Anti-hang policy for agents that read skills. |
 | ponytail-compatibility | `skills/ponytail-compatibility/SKILL.md` | Makes applicable workflows and agent roles take precedence over conflicting Ponytail instructions of equal authority. |
 | omp-config | `skills/omp-config/SKILL.md` | Changes omp settings (roles, overrides, fallback chains, efforts), reads each key back with `omp config get`, and mirrors keys an example config already tracks. Never commits. |
-| flame-graph | `skills/flame-graph/SKILL.md` | Draws a flame graph SVG of a process (`sample`, `py-spy`), a session or one agent in it (`src/session-flame.ts`: wall time, tokens, or cost), or any hierarchy with a number per leaf. For a session it also writes a trace-event timeline. Needs `flamegraph.pl` and `bun`. |
 | eli5-codebase | `skills/eli5-codebase/SKILL.md` | Explains a codebase feature in three sections (What it is, Where it lives, How to use it) with an analogy, one sequence diagram, a file and symbol table, and a setup block. States only paths, symbols and commands confirmed in the code. |
 | crossroads-survey | [alchimestre/crossroads](https://github.com/alchimestre/crossroads) | Moved to its own repo. Its Jev client is the `crossroads` dependency in `package.json`, used by `extensions/git-chores-fast-path.ts`; install with `bun install`. |
+| flame-graph | [alchimestre/flamegraph-anything](https://github.com/alchimestre/flamegraph-anything) | Moved to its own repo. Add its `skills` directory to `skills.customDirectories`. |
 
 ## Commands
 
@@ -208,7 +201,6 @@ bun run test
 | `test/simulate.ts` | search-guard budget under the load scenario |
 | `test/wiring.ts` | each extension against a fake harness API; `readonly-lsp` list matches each agent's tools |
 | `test/effort-policy.ts` | `jev-effort-gate` level policy and child-side hook |
-| `test/session-flame.ts` | folded stacks and timeline built from a session transcript |
 | `test/progress.ts` | progress widget's todo bar, time buckets and line |
 | `test/subagent-scheduler.t` | subagent scheduler (Perl) |
 
