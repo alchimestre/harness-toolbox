@@ -55,7 +55,6 @@ flowchart LR
 | Guard | Extension | Rule |
 |---|---|---|
 | Search budget | `search-guard` | 15 `web_search` calls per session, shared by the main agent and its subagents. The 16th is blocked. A result starting with `Error:` forbids retries. |
-| Privacy | `privacy-router` | Credentials in tool output are redacted before the model sees them. A personal or regulated source taints the session, its subagents and its parents: requests move to the local model, `models.offline` keeps auxiliary calls on it, and hosted requests are blocked. |
 | Read-only reviewers | `readonly-lsp` | `readonly-reviewer`, `review-high`, and `review-low` may use only lookup `lsp` actions such as `definition`, `references`, and `hover`. |
 | Effort gate | `jev-effort-gate` | Raises `task` one level for an exhaustive request without a named target, unless provider quota is at 95%. Drops it one level for an exact or urgent request, or when quota reaches 80%. Other agents keep their configured level. |
 
@@ -91,7 +90,6 @@ extensions:
   - /path/to/harness-toolbox/extensions/git-chores-fast-path.ts
   - /path/to/harness-toolbox/extensions/reviewer-diff-guard.ts
   - /path/to/harness-toolbox/extensions/progress.ts
-  - /path/to/harness-toolbox/extensions/privacy-router.ts
 extensionHandlers:
   toolCallTimeoutMs: 600000
 skills:
@@ -140,7 +138,6 @@ ln -s /path/to/harness-toolbox/commands/eli5.md ~/.omp/agent/commands/eli5.md
 | worker-skill-trim | `extensions/worker-skill-trim.ts` | Removes the `<skills>` catalog from subagent system prompts. Workers still load a skill by name through `skill://<name>`. |
 | subagent-scheduler | `extensions/subagent-scheduler.ts` | Makes every subagent wait for a machine-wide slot before its first tool call. See [Subagent scheduler](#subagent-scheduler). |
 | progress | `extensions/progress.ts` (logic: `src/progress-core.ts`) | Shows a widget above the editor while agents work: one line per agent, main and subagents, with a todo progress bar (done/total) and sparklines of output tokens per second and tool calls over the last two minutes. Subagents have no todo tool by default, so their line shows elapsed time instead. Reads subagent activity from omp's `task:subagent:event` frames. Hides after one minute without activity; a finished subagent's line stays 30 seconds. Interactive TUI only. |
-| privacy-router | `extensions/privacy-router.ts` (logic: `src/privacy-core.ts`) | Classifies each tool call by source (path, project, tool, `bash` command) from `config/privacy.yml` (copy `config/privacy.example.yml`), or the file named by `PRIVACY_ROUTER_CONFIG`; without either, only the built-in credential sources apply. Redacts secrets in tool results and blocks an `edit` or `write` that would write a `[REDACTED:…]` placeholder. A tainted session switches to `localModel` (else the first model from `localProviders`), persists the taint as a `harness-toolbox.privacy-taint` entry, spawns subagents on the local model, and blocks model-API `bash` calls; web search asks once when personal and is blocked when regulated or headless. `/private [personal\|regulated]` taints by hand; `/clear` resets. Limits: `bash` path detection is a token scan; omp skips `before_provider_request` for Anthropic transport-backed requests and sends the original payload when the hook throws. |
 | git-chores-fast-path | `extensions/git-chores-fast-path.ts` | Does a one-path ignore, exclude, or untrack `git-chores` task itself when Jev is confident, and blocks the spawn with the result. Runs only from the repo root, with an explicit ignore or untrack ask and no commit, push, delete, or other agent-only job. Falls back to the agent on any doubt, a Jev error, a failed git action, or without `TYPESAFE_API_KEY`. Each `git-chores` task call appends one JSON line to the file named by the `GIT_CHORES_FAST_PATH_LOG` env var (default `~/.omp/agent/git-chores-fast-path.jsonl`): `ts`, `outcome` (`fast` or `agent`), `reason`, `label`, `confidence`, `ms`, and `path` when the fast path acted on it. |
 | reviewer-diff-guard | `extensions/reviewer-diff-guard.ts` | Blocks a `task` call that spawns `readonly-reviewer`, `review-high`, or `review-low` with no diff in its task or context, so the parent resends it instead of paying for a `BLOCKED: no diff supplied` reply. Any mention of a diff or patch, a hunk, a `local://` or `pr://` reference, a README, or a whole-repo review lets it through. |
 
