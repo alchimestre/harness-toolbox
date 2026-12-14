@@ -51,13 +51,13 @@ class MusicAgentAdapter(jev_gate.JevGateAdapter):
         return results
 
 
-def run_case(item, skill, out_dir):
+def run_case(item, skill, out_dir, model=TARGET_MODEL, rubric=RUBRIC):
     prompt = item["question"] + INSTRUCTION
     answer = retried(lambda: jev_gate.run_omp_print(
-        system=skill, prompt=prompt, model=TARGET_MODEL, tools=None, tool_choice=None, return_message=False,
+        system=skill, prompt=prompt, model=model, tools=None, tool_choice=None, return_message=False,
         timeout=ANSWER_TIMEOUT_SECONDS)[0], item["id"])
     grade = retried(lambda: jev({"question": item["question"], "reference": item["reference"],
-                                 "candidate": answer}), item["id"])["answers"]["decision"]
+                                 "candidate": answer}, rubric), item["id"])["answers"]["decision"]
     sound = grade["probabilities"].get("sound", 0.0)
     hard = int(grade["choice"] == "sound")
     feedback = f"Grader: {grade['choice']} (p={sound:.2f}). Expected: {item['reference']}"
@@ -82,8 +82,8 @@ def retried(call, label):
     raise RuntimeError(f"{label}: failed {ATTEMPTS} times: {last}")
 
 
-def jev(state):
-    data = json.dumps({"model": JEV_MODEL, "state": state, "questions": RUBRIC}).encode()
+def jev(state, rubric=RUBRIC):
+    data = json.dumps({"model": JEV_MODEL, "state": state, "questions": rubric}).encode()
     headers = {"Authorization": f"Bearer {os.environ['TYPESAFE_API_KEY']}", "Content-Type": "application/json"}
     with urlopen(Request(JEV_URL, data=data, headers=headers), timeout=JEV_TIMEOUT_SECONDS) as response:
         result = json.load(response)
