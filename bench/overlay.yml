@@ -6,3 +6,5 @@ retry:
   modelFallback: false
   fallbackChains: {}
   usageAwareFallback: false
+mcp:
+  allowedServers: [none]

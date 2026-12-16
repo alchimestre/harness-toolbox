@@ -5,7 +5,7 @@ Harnesses that score a skill, agent or extension against planted cases. Runs spe
 ## Inputs
 
 Run every command from the repo root. Working: a case name (listed in the harness's `cases.md`), `provider/model:level`, a rep number.
-Reference: `bench/overlay.yml` (`omp -p` with retries, model fallback, advisor off), the harness's own `README.md` or `cases.md`.
+Reference: `bench/overlay.yml` (`omp -p` with retries, model fallback, advisor off, no MCP servers loaded), the harness's own `README.md` or `cases.md`.
 
 ## Which bench
 
@@ -31,4 +31,4 @@ Each scorer fails a run answered by a model other than the one requested. Fix th
 
 ## Outputs
 
-Run results land in each harness's `runs/` folder, which is gitignored.
+Run results land in each harness's `runs/` folder, which is gitignored. `search-hang` writes to `bench/skillopt/runs/search-hang/` unless `RUN_TAG` is set.
