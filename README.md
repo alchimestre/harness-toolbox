@@ -152,6 +152,7 @@ ln -s /path/to/harness-toolbox/commands/eli5.md ~/.omp/agent/commands/eli5.md
 | crossroads-survey | [alchimestre/crossroads](https://github.com/alchimestre/crossroads) | Moved to its own repo. Its Jev client is the `crossroads` dependency in `package.json`, used by `extensions/git-chores-fast-path.ts`; install with `bun install`. |
 | flame-graph | [alchimestre/flamegraph-anything](https://github.com/alchimestre/flamegraph-anything) | Moved to its own repo. Add its `skills` directory to `skills.customDirectories`. |
 | toolify | [alchimestre/toolify](https://github.com/alchimestre/toolify) | Lists what skills, agent definitions and instruction files tell a model to get right that code could guarantee, and ranks the tools, schemas, hooks or checks that would hold it. Reports only. Lives in its own repo; add its `skills` directory to `skills.customDirectories`. |
+| icm-architect | [alchimestre/icm-architect](https://github.com/alchimestre/icm-architect) | Designs a process or body of knowledge into an ICM workspace (folder structure as agent architecture), or restructures an existing folder into one. Fork of RinDig/icm-architect, shaped for omp. Lives in its own repo; install with `omp plugin marketplace add alchimestre/icm-architect` then `omp plugin install icm-architect@icm-architect`. |
 
 ## Commands
 
